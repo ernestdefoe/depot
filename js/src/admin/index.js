@@ -57,6 +57,19 @@ export const extend = [
       help: tr('settings.github_token_help'),
     }))
     .setting(() => ({
+      setting: 'ernestdefoe-depot.forge_url',
+      type: 'url',
+      placeholder: 'https://git.example.com',
+      label: tr('settings.forge_url'),
+      help: tr('settings.forge_url_help'),
+    }))
+    .setting(() => ({
+      setting: 'ernestdefoe-depot.forge_token',
+      type: 'password',
+      label: tr('settings.forge_token'),
+      help: tr('settings.forge_token_help'),
+    }))
+    .setting(() => ({
       setting: 'ernestdefoe-depot.accel_prefix',
       type: 'text',
       placeholder: '/depot-internal',

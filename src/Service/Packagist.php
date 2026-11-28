@@ -4,7 +4,6 @@ namespace ErnestDefoe\Depot\Service;
 
 use Carbon\Carbon;
 use ErnestDefoe\Depot\Model\File;
-use GuzzleHttp\Client;
 use Illuminate\Database\ConnectionInterface;
 use Psr\Log\LoggerInterface;
 
@@ -30,6 +29,7 @@ class Packagist
         private ConnectionInterface $db,
         private Counters $counters,
         private LoggerInterface $log,
+        private Http $http,
     ) {
     }
 
@@ -41,13 +41,13 @@ class Packagist
         }
 
         try {
-            $composer = json_decode((string) $this->client()->get("https://raw.githubusercontent.com/$repo/HEAD/composer.json")->getBody(), true);
+            $composer = json_decode((string) $this->http->get("https://raw.githubusercontent.com/$repo/HEAD/composer.json")->getBody(), true);
             $name = is_array($composer) ? strtolower((string) ($composer['name'] ?? '')) : '';
             if (! preg_match(self::NAME, $name)) {
                 return null;
             }
 
-            $package = json_decode((string) $this->client()->get("https://packagist.org/packages/$name.json")->getBody(), true);
+            $package = json_decode((string) $this->http->get("https://packagist.org/packages/$name.json")->getBody(), true);
             $source = rtrim(preg_replace('#\.git$#', '', (string) ($package['package']['repository'] ?? '')) ?? '', '/');
 
             return strcasecmp($source, "https://github.com/$repo") === 0 ? $name : null;
@@ -102,8 +102,8 @@ class Packagist
         $file->saveQuietly();
 
         try {
-            $stats = json_decode((string) $this->client()->get("https://packagist.org/packages/{$file->package}/stats.json")->getBody(), true);
-            $daily = json_decode((string) $this->client()->get("https://packagist.org/packages/{$file->package}/stats/all.json", [
+            $stats = json_decode((string) $this->http->get("https://packagist.org/packages/{$file->package}/stats.json")->getBody(), true);
+            $daily = json_decode((string) $this->http->get("https://packagist.org/packages/{$file->package}/stats/all.json", [
                 'query' => ['average' => 'daily', 'from' => Carbon::today()->subDays(31)->toDateString()],
             ])->getBody(), true);
         } catch (\Throwable $e) {
@@ -131,19 +131,47 @@ class Packagist
     }
 
     /**
+     * The package's stable releases, newest first: the version as Depot shows
+     * it, the tag it came from, when it was published and its download.
+     * Read from Packagist's static metadata, so no forge or quota is asked.
+     *
+     * @return list<array{version: string, tag: string, time: string|null, dist: string|null}>
+     */
+    public function releases(string $package): array
+    {
+        $out = [];
+        $full = [];
+        foreach ($this->versions($package) as $entry) {
+            // Minified: each entry holds only what differs from the newer one.
+            foreach ($entry as $key => $value) {
+                if ($value === '__unset') {
+                    unset($full[$key]);
+                } else {
+                    $full[$key] = $value;
+                }
+            }
+
+            // Stable only: 1.2.3.0, never 1.2.3.0-beta1 or 9999999-dev.
+            if (! preg_match('/^\d+\.\d+\.\d+\.\d+$/', (string) ($full['version_normalized'] ?? ''))) {
+                continue;
+            }
+
+            $tag = (string) ($full['version'] ?? '');
+            $out[] = ['version' => mb_substr(ltrim($tag, 'vV'), 0, 40), 'tag' => $tag, 'time' => $full['time'] ?? null, 'dist' => $full['dist']['url'] ?? null];
+        }
+
+        return $out;
+    }
+
+    /**
      * The package's versions from Packagist's static metadata, newest first.
      * p2 files are minified: each version lists only what changed from the one
      * before, so the newest is the only complete entry, which is all we read.
      */
     private function versions(string $package): array
     {
-        $meta = json_decode((string) $this->client()->get("https://repo.packagist.org/p2/$package.json")->getBody(), true);
+        $meta = json_decode((string) $this->http->get("https://repo.packagist.org/p2/$package.json")->getBody(), true);
 
         return array_values($meta['packages'][$package] ?? []);
-    }
-
-    private function client(): Client
-    {
-        return new Client(['timeout' => 6, 'connect_timeout' => 3, 'headers' => ['User-Agent' => 'Depot-for-Flarum']]);
     }
 }

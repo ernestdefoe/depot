@@ -57,9 +57,13 @@ class SyncGitHubCommand extends AbstractCommand
         }
         $this->info("Packagist: {$packages->count()} packages refreshed.");
 
-        // Files that have never got a version first, so one that missed its
-        // first sync (GitHub was rate-limiting) is not left behind the rest.
+        // New releases. A Composer package every hour: Packagist answers that,
+        // and asks no forge or quota unless there is something new. Anything
+        // else is read from GitHub directly, so at most once a day. Files that
+        // have never got a version go first, so one that missed its first sync
+        // is not left behind the rest.
         $files = File::query()->where('source', 'github')->whereNotNull('approved_at')
+            ->where(fn ($q) => $q->whereNotNull('package')->orWhereNull('synced_at')->orWhere('synced_at', '<', \Carbon\Carbon::now()->subDay()))
             ->orderByRaw('latest_version_id is not null')->orderByRaw('synced_at is not null')->orderBy('synced_at')->take(GitHub::PER_RUN)->get();
 
         foreach ($files as $file) {
