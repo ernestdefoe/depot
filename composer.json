@@ -37,7 +37,8 @@
                 "color": "#fff"
             },
             "optional-dependencies": [
-                "flarum/tags"
+                "flarum/tags",
+                "ernestdefoe/kiosk"
             ]
         }
     },
