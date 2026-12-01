@@ -9,12 +9,12 @@ use ErnestDefoe\Depot\Model\Review;
 use ErnestDefoe\Depot\Model\Screenshot;
 use ErnestDefoe\Depot\Model\Version;
 use ErnestDefoe\Depot\Storage\Store;
+use Flarum\Discussion\Discussion;
+use Flarum\Extension\ExtensionManager;
 use Flarum\Http\UrlGenerator;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Flarum\Discussion\Discussion;
-use Flarum\Extension\ExtensionManager;
 
 /**
  * Every shape the API sends, in one place.

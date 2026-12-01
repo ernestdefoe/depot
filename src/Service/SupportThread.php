@@ -7,11 +7,11 @@ use ErnestDefoe\Depot\Model\File;
 use Flarum\Discussion\Discussion;
 use Flarum\Extension\ExtensionManager;
 use Flarum\Foundation\DispatchEventsTrait;
-use Flarum\Post\Event\Posted;
-use Illuminate\Contracts\Events\Dispatcher;
 use Flarum\Http\UrlGenerator;
 use Flarum\Post\CommentPost;
+use Flarum\Post\Event\Posted;
 use Flarum\Settings\SettingsRepositoryInterface;
+use Illuminate\Contracts\Events\Dispatcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**

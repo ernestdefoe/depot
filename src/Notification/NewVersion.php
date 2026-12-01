@@ -12,7 +12,7 @@ use Flarum\Notification\MailableInterface;
 use Flarum\User\User;
 
 /**
- * "A file you watch has a new version."
+ * "A file you watch has a new version.".
  *
  * One alert per release, naming the version. AlertableInterface is an empty
  * marker and without it sync() writes nothing at all.

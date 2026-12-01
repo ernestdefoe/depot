@@ -3,9 +3,9 @@
 namespace ErnestDefoe\Depot\Tests\integration\api;
 
 use Carbon\Carbon;
+use ErnestDefoe\Depot\Model\File;
 use ErnestDefoe\Depot\Service\Changelog;
 use ErnestDefoe\Depot\Service\Counters;
-use ErnestDefoe\Depot\Model\File;
 use ErnestDefoe\Depot\Service\GitHub;
 use ErnestDefoe\Depot\Storage\Store;
 use Flarum\Foundation\ValidationException;

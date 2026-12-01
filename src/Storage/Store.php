@@ -3,8 +3,8 @@
 namespace ErnestDefoe\Depot\Storage;
 
 use Flarum\Foundation\ValidationException;
-use Illuminate\Contracts\Filesystem\Factory as Filesystem;
 use Illuminate\Contracts\Filesystem\Cloud;
+use Illuminate\Contracts\Filesystem\Factory as Filesystem;
 use Illuminate\Contracts\Filesystem\Filesystem as Disk;
 use Psr\Http\Message\UploadedFileInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
