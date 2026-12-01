@@ -3,7 +3,7 @@
 namespace ErnestDefoe\Depot\Kiosk;
 
 use ErnestDefoe\Depot\Model\File;
-use Ernestdefoe\Kiosk\Unlock\SellableByMembers;
+use ErnestDefoe\Kiosk\Unlock\SellableByMembers;
 use Flarum\User\User;
 
 /**

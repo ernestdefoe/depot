@@ -130,7 +130,7 @@ return [
     (new Extend\Conditional())
         ->whenExtensionEnabled('ernestdefoe-kiosk', fn () => [
             // Uploaders sell their own files too, where the installed Kiosk has member sellers.
-            new \Ernestdefoe\Kiosk\Extend\UnlockType('depot-file', interface_exists(\Ernestdefoe\Kiosk\Unlock\SellableByMembers::class)
+            new \ErnestDefoe\Kiosk\Extend\UnlockType('depot-file', interface_exists(\ErnestDefoe\Kiosk\Unlock\SellableByMembers::class)
                 ? \ErnestDefoe\Depot\Kiosk\SellerFileUnlock::class
                 : \ErnestDefoe\Depot\Kiosk\FileUnlock::class),
         ]),

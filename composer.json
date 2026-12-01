@@ -22,6 +22,9 @@
         "flarum/core": "^2.0",
         "ext-gd": "*"
     },
+    "conflict": {
+        "ernestdefoe/kiosk": "<1.5.2"
+    },
     "autoload": {
         "psr-4": {
             "ErnestDefoe\\Depot\\": "src/"

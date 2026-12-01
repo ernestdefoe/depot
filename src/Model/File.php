@@ -203,12 +203,12 @@ class File extends AbstractModel
         }
 
         return $actor->exists && self::kioskEnabled()
-            && resolve(\Ernestdefoe\Kiosk\Service\Access::class)->has($actor, 'depot-file', $this->id);
+            && resolve(\ErnestDefoe\Kiosk\Service\Access::class)->has($actor, 'depot-file', $this->id);
     }
 
     public static function kioskEnabled(): bool
     {
-        return class_exists(\Ernestdefoe\Kiosk\Service\Access::class)
+        return class_exists(\ErnestDefoe\Kiosk\Service\Access::class)
             && resolve(\Flarum\Extension\ExtensionManager::class)->isEnabled('ernestdefoe-kiosk');
     }
 

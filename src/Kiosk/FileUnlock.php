@@ -3,7 +3,7 @@
 namespace ErnestDefoe\Depot\Kiosk;
 
 use ErnestDefoe\Depot\Model\File;
-use Ernestdefoe\Kiosk\Unlock\UnlockType;
+use ErnestDefoe\Kiosk\Unlock\UnlockType;
 use Flarum\Http\UrlGenerator;
 use Flarum\User\User;
 

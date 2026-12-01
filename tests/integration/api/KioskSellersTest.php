@@ -75,7 +75,7 @@ class KioskSellersTest extends TestCase
         $this->database()->table('kiosk_purchases')->insert(['id' => 1, 'number' => 'K-SELLERBUY', 'user_id' => 3, 'product_id' => $listing, 'product_name' => 'My pack', 'amount_cents' => 400,
             'currency' => 'USD', 'kind' => 'one_off', 'provider' => 'paypal', 'status' => 'active', 'seller_id' => 2, 'created_at' => $now, 'updated_at' => $now, 'paid_at' => $now]);
         $this->database()->table('kiosk_entitlements')->insert(['user_id' => 3, 'purchase_id' => 1, 'type' => 'depot-file', 'target_id' => 1, 'starts_at' => $now->copy()->subMinute()]);
-        $this->app()->getContainer()->make(\Ernestdefoe\Kiosk\Service\Access::class)->forget(3);
+        $this->app()->getContainer()->make(\ErnestDefoe\Kiosk\Service\Access::class)->forget(3);
         $this->assertSame(302, $this->download(3));
     }
 
