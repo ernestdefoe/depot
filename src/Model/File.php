@@ -202,6 +202,8 @@ class File extends AbstractModel
             return true;
         }
 
+        // Eloquent builds models with `new`, so a model can't take constructor
+        // injection; Kiosk's access service is optional, too.
         return $actor->exists && self::kioskEnabled()
             && resolve(\ErnestDefoe\Kiosk\Service\Access::class)->has($actor, 'depot-file', $this->id);
     }

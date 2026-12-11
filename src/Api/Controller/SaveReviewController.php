@@ -3,6 +3,7 @@
 namespace ErnestDefoe\Depot\Api\Controller;
 
 use ErnestDefoe\Depot\Api\Concerns;
+use ErnestDefoe\Depot\Api\Validates;
 use ErnestDefoe\Depot\Model\Review;
 use ErnestDefoe\Depot\Service\Counters;
 use Illuminate\Support\Arr;
@@ -10,13 +11,15 @@ use Laminas\Diactoros\Response\JsonResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** Write or change your review of a file. One each; the author cannot review their own. */
 class SaveReviewController implements RequestHandlerInterface
 {
     use Concerns;
+    use Validates;
 
-    public function __construct(private Counters $counters)
+    public function __construct(private Counters $counters, private TranslatorInterface $translator)
     {
     }
 

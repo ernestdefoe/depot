@@ -3,7 +3,6 @@
 namespace ErnestDefoe\Depot\Api;
 
 use ErnestDefoe\Depot\Model\File;
-use Flarum\Foundation\ValidationException;
 use Flarum\Http\RequestUtil;
 use Flarum\User\Exception\PermissionDeniedException;
 use Flarum\User\User;
@@ -47,15 +46,5 @@ trait Concerns
         }
 
         return $file;
-    }
-
-    protected function fail(string $field, string $key, array $params = []): never
-    {
-        throw new ValidationException([$field => resolve('translator')->trans("ernestdefoe-depot.api.$key", $params)]);
-    }
-
-    protected function maxBytes(): int
-    {
-        return max(1, (int) (resolve('flarum.settings')->get('ernestdefoe-depot.max_upload_mb') ?: 250)) * 1048576;
     }
 }

@@ -112,7 +112,7 @@ export default class FilePage extends Page {
     return !!(
       me &&
       app.forum.attribute('kioskCanSell') &&
-      app.routes['kiosk.selling'] &&
+      'ernestdefoe-kiosk' in flarum.extensions &&
       file.user &&
       String(file.user.id) === me.id() &&
       file.source === 'upload' &&

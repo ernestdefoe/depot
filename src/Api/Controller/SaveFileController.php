@@ -4,6 +4,7 @@ namespace ErnestDefoe\Depot\Api\Controller;
 
 use Carbon\Carbon;
 use ErnestDefoe\Depot\Api\Concerns;
+use ErnestDefoe\Depot\Api\Validates;
 use ErnestDefoe\Depot\Model\Category;
 use ErnestDefoe\Depot\Model\File;
 use ErnestDefoe\Depot\Service\Changelog;
@@ -22,6 +23,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\UploadedFileInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Create a file (POST /depot/files) or change one (POST /depot/files/{id}).
@@ -33,6 +35,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 class SaveFileController implements RequestHandlerInterface
 {
     use Concerns;
+    use Validates;
 
     public function __construct(
         private Store $store,
@@ -41,6 +44,7 @@ class SaveFileController implements RequestHandlerInterface
         private SupportThread $thread,
         private ConnectionInterface $db,
         private SettingsRepositoryInterface $settings,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -147,7 +151,7 @@ class SaveFileController implements RequestHandlerInterface
         if ($creating) {
             $version = mb_substr(trim((string) Arr::get($in, 'version', '1.0.0')), 0, 40) ?: '1.0.0';
             if ($source === 'upload') {
-                $file->versions()->create(['version' => $version, 'changelog' => ['added' => [], 'changed' => [], 'fixed' => []], 'created_at' => Carbon::now()] + $this->store->putFile($upload, $this->maxBytes()));
+                $file->versions()->create(['version' => $version, 'changelog' => ['added' => [], 'changed' => [], 'fixed' => []], 'created_at' => Carbon::now()] + $this->store->putFile($upload, $this->store->maxBytes()));
             } elseif ($source === 'link') {
                 $file->versions()->create(['version' => $version, 'url' => $link, 'changelog' => ['added' => [], 'changed' => [], 'fixed' => []], 'created_at' => Carbon::now()]);
             }

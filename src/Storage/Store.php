@@ -3,6 +3,7 @@
 namespace ErnestDefoe\Depot\Storage;
 
 use Flarum\Foundation\ValidationException;
+use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Filesystem\Cloud;
 use Illuminate\Contracts\Filesystem\Factory as Filesystem;
 use Illuminate\Contracts\Filesystem\Filesystem as Disk;
@@ -37,8 +38,14 @@ class Store
     public const SHOT_FULL = 1920;
     public const SHOT_THUMB = 640;
 
-    public function __construct(private Filesystem $filesystem, private TranslatorInterface $translator)
+    public function __construct(private Filesystem $filesystem, private TranslatorInterface $translator, private SettingsRepositoryInterface $settings)
     {
+    }
+
+    /** The largest upload the admin allows, in bytes. */
+    public function maxBytes(): int
+    {
+        return max(1, (int) ($this->settings->get('ernestdefoe-depot.max_upload_mb') ?: 250)) * 1048576;
     }
 
     private function t(string $key, array $params = []): string

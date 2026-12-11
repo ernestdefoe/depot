@@ -4,24 +4,28 @@ namespace ErnestDefoe\Depot\Api\Controller;
 
 use Carbon\Carbon;
 use ErnestDefoe\Depot\Api\Concerns;
+use ErnestDefoe\Depot\Api\Validates;
 use ErnestDefoe\Depot\Notification\NewVersion;
 use ErnestDefoe\Depot\Service\Changelog;
 use ErnestDefoe\Depot\Service\Counters;
 use ErnestDefoe\Depot\Storage\Store;
 use Flarum\Notification\NotificationSyncer;
+use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Support\Arr;
 use Laminas\Diactoros\Response\JsonResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\UploadedFileInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** A new version of a file: its own bytes (or link), its own changelog, and a notification to everyone watching. */
 class SaveVersionController implements RequestHandlerInterface
 {
     use Concerns;
+    use Validates;
 
-    public function __construct(private Store $store, private Counters $counters, private NotificationSyncer $notifications)
+    public function __construct(private Store $store, private Counters $counters, private NotificationSyncer $notifications, private TranslatorInterface $translator, private SettingsRepositoryInterface $settings)
     {
     }
 
@@ -33,7 +37,7 @@ class SaveVersionController implements RequestHandlerInterface
 
         // Versions count against the same hourly limit as files, per file.
         if (! $actor->hasPermission('depot.moderate')) {
-            $limit = max(1, (int) (resolve('flarum.settings')->get('ernestdefoe-depot.uploads_per_hour') ?: 10));
+            $limit = max(1, (int) ($this->settings->get('ernestdefoe-depot.uploads_per_hour') ?: 10));
             if ($file->versions()->where('created_at', '>', \Carbon\Carbon::now()->subHour())->count() >= $limit) {
                 throw new \Flarum\Post\Exception\FloodingException();
             }
@@ -65,7 +69,7 @@ class SaveVersionController implements RequestHandlerInterface
             }
             $attrs['url'] = $link;
         } elseif ($upload instanceof UploadedFileInterface) {
-            $attrs += $this->store->putFile($upload, $this->maxBytes());
+            $attrs += $this->store->putFile($upload, $this->store->maxBytes());
         } else {
             $this->fail('file', 'no_file');
         }

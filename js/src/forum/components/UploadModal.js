@@ -351,6 +351,7 @@ export default class UploadModal extends FormModal {
 
   /** The forum's primary tags the member may start a discussion in, from the boot payload. */
   tags() {
+    if (!('flarum-tags' in flarum.extensions)) return [];
     return (app.store.all('tags') || [])
       .filter((tag) => tag.isPrimary() && !tag.parent() && tag.canStartDiscussion())
       .map((tag) => ({

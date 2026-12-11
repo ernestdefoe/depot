@@ -13,6 +13,7 @@ use Flarum\Discussion\Discussion;
 use Flarum\Extension\ExtensionManager;
 use Flarum\Http\UrlGenerator;
 use Flarum\User\User;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -32,6 +33,9 @@ class Presenter
         private UrlGenerator $url,
         private ConnectionInterface $db,
         private ExtensionManager $extensions,
+        // Product-access classes are contributed by other extensions and only
+        // known at runtime, so they are made through the container.
+        private Container $container,
     ) {
     }
 
@@ -228,8 +232,8 @@ class Presenter
     /** What the store says about this viewer and the product: do they own it, and how do they install it. */
     private function access(File $f, User $actor): ?array
     {
-        foreach (resolve('depot.product_access') as $class) {
-            $answer = resolve($class)->access([$f], $actor)[$f->product_key] ?? null;
+        foreach ($this->container->make('depot.product_access') as $class) {
+            $answer = $this->container->make($class)->access([$f], $actor)[$f->product_key] ?? null;
             if ($answer) {
                 return ['owned' => (bool) $answer['owned'], 'install' => array_values($answer['install'] ?? []), 'manageUrl' => $answer['manageUrl'] ?? null];
             }
