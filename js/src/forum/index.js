@@ -3,6 +3,7 @@ import { extend } from 'flarum/common/extend';
 import IndexSidebar from 'flarum/forum/components/IndexSidebar';
 import LinkButton from 'flarum/common/components/LinkButton';
 import Model from 'flarum/common/Model';
+import Extend from 'flarum/common/extenders';
 import Notification from 'flarum/forum/components/Notification';
 
 /*
@@ -32,7 +33,6 @@ const page = (name) => () => Promise.all([import('./depot'), loadStyles()]).then
  * type kills the whole notification list, for everybody.
  */
 class DepotFile extends Model {}
-Object.assign(DepotFile.prototype, { title: Model.attribute('title'), slug: Model.attribute('slug') });
 
 const t = (key, params) => app.translator.trans(`ernestdefoe-depot.forum.${key}`, params);
 
@@ -54,20 +54,37 @@ function notification(icon, key, data) {
   };
 }
 
-app.initializers.add('ernestdefoe-depot', () => {
+/*
+ * Declarative extenders, exported as `extend` (the name core reads); aliased
+ * because `extend` in this file is core's helper.
+ */
+const extenders = [
   // Each route also exists in extend.php, so pasted links load.
-  app.routes['depot.index'] = { path: '/downloads', component: page('DepotPage') };
-  app.routes['depot.category'] = { path: '/downloads/c/:slug', component: page('DepotPage') };
-  app.routes['depot.file'] = { path: '/downloads/f/:slug', component: page('FilePage') };
+  new Extend.Routes()
+    .add('depot.index', '/downloads', page('DepotPage'))
+    .add('depot.category', '/downloads/c/:slug', page('DepotPage'))
+    .add('depot.file', '/downloads/f/:slug', page('FilePage')),
 
-  app.store.models['depot-files'] = DepotFile;
+  new Extend.Store().add('depot-files', DepotFile),
+  new Extend.Model(DepotFile).attribute('title').attribute('slug'),
 
   // `user` is a reserved translator placeholder, so the uploader is `username`.
-  app.notificationComponents.depotNewVersion = notification('fas fa-box-open', 'notifications.new_version', (n) => ({
-    version: n.content()?.version || '',
-  }));
-  app.notificationComponents.depotFileApproved = notification('fas fa-check', 'notifications.approved', () => ({}));
+  new Extend.Notification()
+    .add(
+      'depotNewVersion',
+      notification('fas fa-box-open', 'notifications.new_version', (n) => ({
+        version: n.content()?.version || '',
+      }))
+    )
+    .add(
+      'depotFileApproved',
+      notification('fas fa-check', 'notifications.approved', () => ({}))
+    ),
+];
 
+export { extenders as extend };
+
+app.initializers.add('ernestdefoe-depot', () => {
   extend('flarum/forum/components/NotificationGrid', 'notificationTypes', function (items) {
     items.add('depotNewVersion', { name: 'depotNewVersion', icon: 'fas fa-box-open', label: t('settings.notify_new_version') });
     items.add('depotFileApproved', { name: 'depotFileApproved', icon: 'fas fa-check', label: t('settings.notify_approved') });
