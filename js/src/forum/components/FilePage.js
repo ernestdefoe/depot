@@ -10,7 +10,7 @@ import Tooltip from 'flarum/common/components/Tooltip';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import humanTime from 'flarum/common/helpers/humanTime';
 import { api, state, bytes, number, compact } from '../depot-api';
-import { t, Sparkline, Stars, Avatar, UserChip, CategoryLabels, SourceBadge, Cover, coverStyle, price, PriceBadge } from './bits';
+import { t, Sparkline, Stars, Avatar, UserChip, CategoryLabels, SourceBadge, Cover, coverStyle, price, PriceBadge, fileTitle } from './bits';
 import DownloadModal, { startDownload } from './DownloadModal';
 import LightboxModal from './LightboxModal';
 import ReviewModal from './ReviewModal';
@@ -64,7 +64,7 @@ export default class FilePage extends Page {
     if (!file) {
       return <PageStructure className="DepotFilePage">{this.missing ? this.notFound() : <LoadingIndicator display="block" />}</PageStructure>;
     }
-    app.setTitle(file.title);
+    app.setTitle(fileTitle(file));
     app.setTitleCount(0);
 
     return (

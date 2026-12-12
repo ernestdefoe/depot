@@ -41,7 +41,8 @@
             },
             "optional-dependencies": [
                 "flarum/tags",
-                "ernestdefoe/kiosk"
+                "ernestdefoe/kiosk",
+                "fof/sitemap"
             ]
         }
     },
@@ -53,7 +54,8 @@
         "ernestdefoe/kiosk": "^1.2",
         "flarum/phpstan": "^2.0",
         "flarum/tags": "^2.0",
-        "flarum/testing": "^2.0"
+        "flarum/testing": "^2.0",
+        "fof/sitemap": "^3.0"
     },
     "autoload-dev": {
         "psr-4": {

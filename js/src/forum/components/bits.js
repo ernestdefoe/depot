@@ -1,4 +1,5 @@
 import app from 'flarum/forum/app';
+import extractText from 'flarum/common/utils/extractText';
 import Icon from 'flarum/common/components/Icon';
 import Tooltip from 'flarum/common/components/Tooltip';
 import stringToColor from 'flarum/common/utils/stringToColor';
@@ -163,4 +164,28 @@ export function PriceBadge({ file }) {
       <Icon name="fas fa-tag" /> {file.tiers.length > 1 ? t('price.from', { price: price(low) }) : price(low)}
     </span>
   );
+}
+
+/**
+ * The page titles the server writes (Content\Seo), from the same admin
+ * patterns, so the title doesn't change once the page has loaded.
+ */
+const fill = (pattern, values) =>
+  Object.keys(values)
+    .reduce((s, k) => s.split(`{${k}}`).join(values[k]), pattern)
+    .trim();
+
+export function indexTitle() {
+  return app.forum.attribute('depotSeoTitle') || extractText(t('title'));
+}
+
+export function categoryTitle(c) {
+  return fill(app.forum.attribute('depotSeoCategoryTitle') || '{name}', { name: c.name });
+}
+
+export function fileTitle(file) {
+  const c = category(file.category);
+  const title = fill(app.forum.attribute('depotSeoFileTitle') || '{title}', { title: file.title, category: c ? c.name : '' });
+  // A long name plus the pattern is cut off in results: the name alone reads better.
+  return title.length > 60 ? file.title : title;
 }

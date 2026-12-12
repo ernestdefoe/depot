@@ -79,7 +79,7 @@ export default class Spotlight extends Component {
                 <span className="DepotSpotlight-eyebrow">
                   <Icon name="fas fa-star" /> {t('spotlight.featured')}
                 </span>
-                <h1 className="DepotSpotlight-title">{file.title}</h1>
+                <h2 className="DepotSpotlight-title">{file.title}</h2>
                 <p className="DepotSpotlight-tagline">{file.tagline}</p>
                 <div className="DepotSpotlight-facts">
                   {CategoryLabels({ slug: file.category, link: false })}

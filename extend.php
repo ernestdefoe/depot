@@ -7,7 +7,7 @@
 use ErnestDefoe\Depot\Api\Controller;
 use ErnestDefoe\Depot\Api\Resource\FileResource;
 use ErnestDefoe\Depot\Console\SyncGitHubCommand;
-use ErnestDefoe\Depot\Content\FileMeta;
+use ErnestDefoe\Depot\Content\Seo;
 use ErnestDefoe\Depot\Http\DownloadController;
 use ErnestDefoe\Depot\Http\StylesheetController;
 use ErnestDefoe\Depot\Notification\FileApproved;
@@ -26,10 +26,14 @@ return [
         ->js(__DIR__.'/js/dist/forum.js')
         ->jsDirectory(__DIR__.'/js/dist/forum')
         // Every page route also exists here, so a pasted link loads the page
-        // instead of the forum's 404. The file page builds its own link card.
+        // instead of the forum's 404.
         ->route('/downloads', 'depot.index')
         ->route('/downloads/c/{slug}', 'depot.category')
-        ->route('/downloads/f/{slug}', 'depot.file', FileMeta::class),
+        ->route('/downloads/f/{slug}', 'depot.file')
+        // What crawlers read first on those pages. Last (-100), after any SEO
+        // extension's site-wide tags (FoF SEO's "index, follow" among them), so
+        // a page this marks noindex stays noindex.
+        ->content(Seo::class, -100),
 
     (new Extend\Frontend('admin'))
         ->js(__DIR__.'/js/dist/admin.js')
@@ -129,7 +133,20 @@ return [
         ->resetWhen('ernestdefoe-depot.max_upload_mb', fn ($v) => (int) $v < 1)
         ->resetWhen('ernestdefoe-depot.uploads_per_hour', fn ($v) => (int) $v < 1)
         ->serializeToForum('depotMaxUploadMb', 'ernestdefoe-depot.max_upload_mb', fn ($v) => max(1, (int) $v))
-        ->serializeToForum('depotSupportThread', 'ernestdefoe-depot.support_thread', fn ($v) => $v !== '0'),
+        ->serializeToForum('depotSupportThread', 'ernestdefoe-depot.support_thread', fn ($v) => $v !== '0')
+        // The page titles the server writes, so the browser keeps the same ones.
+        ->serializeToForum('depotSeoTitle', 'ernestdefoe-depot.seo_title')
+        ->serializeToForum('depotSeoCategoryTitle', 'ernestdefoe-depot.seo_category_title')
+        ->serializeToForum('depotSeoFileTitle', 'ernestdefoe-depot.seo_file_title'),
+
+    // The index, every category and every file a guest can open, in FoF Sitemap.
+    (new Extend\Conditional())
+        ->whenExtensionEnabled('fof-sitemap', fn () => [
+            (new \FoF\Sitemap\Extend\Sitemap())
+                ->addStaticUrl('depot.index')
+                ->addResource(\ErnestDefoe\Depot\Sitemap\Categories::class)
+                ->addResource(\ErnestDefoe\Depot\Sitemap\Files::class),
+        ]),
 
     // Sell uploaded files through Kiosk; see Kiosk\FileUnlock and File::canDownload.
     (new Extend\Conditional())

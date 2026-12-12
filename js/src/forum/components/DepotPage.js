@@ -7,7 +7,7 @@ import Icon from 'flarum/common/components/Icon';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 import { api, state, category, rootOf, childrenOf, roots } from '../depot-api';
-import { t, coverStyle } from './bits';
+import { t, coverStyle, indexTitle, categoryTitle } from './bits';
 import FileCard, { LockedCard } from './FileCard';
 import Spotlight from './Spotlight';
 import DepotSidebar from './DepotSidebar';
@@ -82,7 +82,7 @@ export default class DepotPage extends Page {
   view() {
     const c = category(this.slug());
     const filter = this.filter();
-    app.setTitle(c ? c.name : filter ? extractText(t(`nav.${filter}`)) : extractText(t('title')));
+    app.setTitle(c ? categoryTitle(c) : filter ? extractText(t(`nav.${filter}`)) : indexTitle());
     app.setTitleCount(0);
 
     return (
@@ -97,7 +97,8 @@ export default class DepotPage extends Page {
 
     if (!c) {
       const featured = this.data.featured || [];
-      return featured.length && !this.filter() ? <Spotlight files={featured} /> : this.plainHero();
+      // The spotlight names a featured file, so the page's own heading is kept for readers of headings.
+      return featured.length && !this.filter() ? [<h1 className="sr-only">{indexTitle()}</h1>, <Spotlight files={featured} />] : this.plainHero();
     }
 
     const root = rootOf(c);

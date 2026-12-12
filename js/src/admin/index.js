@@ -1,12 +1,13 @@
 import app from 'flarum/admin/app';
 import Extend from 'flarum/common/extenders';
+import extractText from 'flarum/common/utils/extractText';
 import DepotSettingsPage from './components/DepotSettingsPage';
 
 /*
  * Permissions go into Flarum's own Permissions page. Each is a callback: the
  * translator is not ready when this module is evaluated.
  */
-const tr = (key) => app.translator.trans(`ernestdefoe-depot.admin.${key}`);
+const tr = (key, params) => app.translator.trans(`ernestdefoe-depot.admin.${key}`, params);
 
 const perm = (permission, icon, section) => [
   () => ({ icon, permission, label: app.translator.trans(`ernestdefoe-depot.admin.permissions.${permission.split('.')[1]}`) }),
@@ -75,6 +76,33 @@ export const extend = [
       placeholder: '/depot-internal',
       label: tr('settings.accel_prefix'),
       help: tr('settings.accel_prefix_help'),
+    }))
+    .setting(() => ({
+      setting: 'ernestdefoe-depot.seo_title',
+      type: 'text',
+      placeholder: extractText(tr('settings.seo_title_placeholder')),
+      label: tr('settings.seo_title'),
+      help: tr('settings.seo_title_help'),
+    }))
+    .setting(() => ({
+      setting: 'ernestdefoe-depot.seo_description',
+      type: 'textarea',
+      label: tr('settings.seo_description'),
+      help: tr('settings.seo_description_help'),
+    }))
+    .setting(() => ({
+      setting: 'ernestdefoe-depot.seo_category_title',
+      type: 'text',
+      placeholder: '{name}',
+      label: tr('settings.seo_category_title'),
+      help: tr('settings.seo_category_title_help', { name: '{name}' }),
+    }))
+    .setting(() => ({
+      setting: 'ernestdefoe-depot.seo_file_title',
+      type: 'text',
+      placeholder: '{title}',
+      label: tr('settings.seo_file_title'),
+      help: tr('settings.seo_file_title_help', { title: '{title}', category: '{category}' }),
     }))
     .permission(...perm('depot.view', 'fas fa-box-open', 'view'))
     .permission(...perm('depot.download', 'fas fa-download', 'view'))

@@ -35,7 +35,13 @@
 **For admins**
 - Categories, two levels deep, ordered by drag and drop. Lock one to groups and others see that it exists, with a count, but none of its files.
 - Permissions in Flarum's own Permissions page: view, download, upload, upload without approval, rate and review, moderate.
-- Settings for the download-count window, the largest upload, uploads per member per hour, support discussions, GitHub sync, an optional GitHub token, and an optional nginx internal location.
+- Settings for the download-count window, the largest upload, uploads per member per hour, support discussions, GitHub sync, an optional GitHub token, an optional nginx internal location, and the page titles and description search engines show.
+
+**Search engines**
+- The downloads page, each category and each file have their own title, description and canonical address in the page itself, plus the listing or the file's description as plain HTML, so they are indexed without running JavaScript. Titles follow patterns you set (for example `{title} for Flarum 2`).
+- File pages carry SoftwareApplication structured data (version, licence, price, rating) and breadcrumbs; category pages carry breadcrumbs.
+- With FoF Sitemap enabled, the downloads page, every open category and every approved file a guest can open are in the sitemap.
+- An address that leads nowhere is a real 404. Pages a guest can't open (a locked category, a member's unapproved file) are marked noindex and show nothing.
 
 **For developers**
 - `GET /api/depot/latest/{slug}` answers with the latest version, its checksum, size and download URL, so mods and launchers can check for updates without loading a page.
