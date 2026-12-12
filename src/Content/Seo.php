@@ -260,7 +260,7 @@ class Seo
         $cut = mb_substr($text, 0, 154);
         $space = mb_strrpos($cut, ' ');
 
-        return rtrim($space > 100 ? mb_substr($cut, 0, $space) : $cut, " ,;:-").'…';
+        return rtrim($space > 100 ? mb_substr($cut, 0, $space) : $cut, ' ,;:-').'…';
     }
 
     private function fileTitle(File $file): string
