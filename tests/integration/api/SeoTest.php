@@ -216,7 +216,9 @@ class SeoTest extends TestCase
             $db->flushQueryLog();
             $db->enableQueryLog();
             $this->page('/downloads');
-            $n = count($db->getQueryLog());
+            // Core's CollectGarbage middleware deletes expired tokens on a random 2% of
+            // requests (four DELETEs): not this page's to count.
+            $n = count(array_filter($db->getQueryLog(), fn ($q) => ! preg_match('/^delete from ["`]?\w*(access|email|password|registration)_tokens["`]? /', $q['query'])));
             $db->disableQueryLog();
 
             return $n;
