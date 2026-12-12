@@ -137,7 +137,7 @@ class SaveFileController implements RequestHandlerInterface
         if ($actor->hasPermission('depot.moderate')) {
             return;
         }
-        $limit = max(1, (int) ($this->settings->get('ernestdefoe-depot.uploads_per_hour') ?: 10));
+        $limit = max(1, (int) $this->settings->get('ernestdefoe-depot.uploads_per_hour'));
         $recent = File::query()->where('user_id', $actor->id)->where('created_at', '>', \Carbon\Carbon::now()->subHour())->count();
         if ($recent >= $limit) {
             throw new FloodingException();

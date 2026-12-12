@@ -45,7 +45,7 @@ class Store
     /** The largest upload the admin allows, in bytes. */
     public function maxBytes(): int
     {
-        return max(1, (int) ($this->settings->get('ernestdefoe-depot.max_upload_mb') ?: 250)) * 1048576;
+        return max(1, (int) $this->settings->get('ernestdefoe-depot.max_upload_mb')) * 1048576;
     }
 
     private function t(string $key, array $params = []): string

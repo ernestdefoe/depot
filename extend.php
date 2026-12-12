@@ -123,7 +123,12 @@ return [
         ->default('ernestdefoe-depot.uploads_per_hour', '10')
         ->default('ernestdefoe-depot.support_thread', '1')
         ->default('ernestdefoe-depot.github_sync', '1')
-        ->serializeToForum('depotMaxUploadMb', 'ernestdefoe-depot.max_upload_mb', fn ($v) => (int) ($v ?: 250))
+        // An emptied or zero number field goes back to its default above, so
+        // every read can take the stored value as it is.
+        ->resetWhen('ernestdefoe-depot.count_window', fn ($v) => (int) $v < 1)
+        ->resetWhen('ernestdefoe-depot.max_upload_mb', fn ($v) => (int) $v < 1)
+        ->resetWhen('ernestdefoe-depot.uploads_per_hour', fn ($v) => (int) $v < 1)
+        ->serializeToForum('depotMaxUploadMb', 'ernestdefoe-depot.max_upload_mb', fn ($v) => max(1, (int) $v))
         ->serializeToForum('depotSupportThread', 'ernestdefoe-depot.support_thread', fn ($v) => $v !== '0'),
 
     // Sell uploaded files through Kiosk; see Kiosk\FileUnlock and File::canDownload.

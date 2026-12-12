@@ -26,7 +26,7 @@ class Downloads
 
     public function count(Version $version, User $actor, string $ip): bool
     {
-        $hours = max(1, (int) ($this->settings->get('ernestdefoe-depot.count_window') ?: 24));
+        $hours = max(1, (int) $this->settings->get('ernestdefoe-depot.count_window'));
         $since = Carbon::now()->subHours($hours);
         $who = $actor->exists ? 'u'.$actor->id : 'a'.$ip;
         $fingerprint = hash_hmac('sha256', $who, (string) $this->settings->get('ernestdefoe-depot.salt', 'depot'));

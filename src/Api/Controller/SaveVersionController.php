@@ -37,7 +37,7 @@ class SaveVersionController implements RequestHandlerInterface
 
         // Versions count against the same hourly limit as files, per file.
         if (! $actor->hasPermission('depot.moderate')) {
-            $limit = max(1, (int) ($this->settings->get('ernestdefoe-depot.uploads_per_hour') ?: 10));
+            $limit = max(1, (int) $this->settings->get('ernestdefoe-depot.uploads_per_hour'));
             if ($file->versions()->where('created_at', '>', \Carbon\Carbon::now()->subHour())->count() >= $limit) {
                 throw new \Flarum\Post\Exception\FloodingException();
             }
