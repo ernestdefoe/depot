@@ -178,8 +178,10 @@ class Seo
 
         $tiers = $file->isProduct() ? array_values(array_filter((array) $file->price_tiers, fn ($t) => is_array($t) && isset($t['cents']))) : [];
         usort($tiers, fn ($a, $b) => (int) $a['cents'] <=> (int) $b['cents']);
+        // One Offer per tier, so a subscription never reads as a one-off price:
+        // a tier that renews says how often through its price specification.
         $offer = $tiers
-            ? ['@type' => 'Offer', 'price' => number_format(((int) $tiers[0]['cents']) / 100, 2, '.', ''), 'priceCurrency' => strtoupper((string) ($tiers[0]['currency'] ?? 'USD')), 'url' => $url]
+            ? array_map(fn (array $t) => $this->offer($t, $url), $tiers)
             : ($file->isProduct() ? null : ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD', 'url' => $url]);
 
         return array_filter([
@@ -202,6 +204,31 @@ class Seo
                 'worstRating' => 1,
             ] : null,
         ], fn ($v) => $v !== null && $v !== '');
+    }
+
+    /**
+     * @param array{name?: mixed, cents: mixed, currency?: mixed, interval?: mixed} $tier
+     * @return array<string, mixed>
+     */
+    private function offer(array $tier, string $url): array
+    {
+        $price = number_format(((int) $tier['cents']) / 100, 2, '.', '');
+        $currency = strtoupper((string) ($tier['currency'] ?? 'USD'));
+        $period = ['month' => 'P1M', 'year' => 'P1Y'][$tier['interval'] ?? ''] ?? null;
+
+        return array_filter([
+            '@type' => 'Offer',
+            'name' => isset($tier['name']) && $tier['name'] !== '' ? (string) $tier['name'] : null,
+            'price' => $price,
+            'priceCurrency' => $currency,
+            'priceSpecification' => $period ? [
+                '@type' => 'UnitPriceSpecification',
+                'price' => $price,
+                'priceCurrency' => $currency,
+                'billingDuration' => $period,
+            ] : null,
+            'url' => $url,
+        ], fn ($v) => $v !== null);
     }
 
     /** @param list<array{0: string, 1: string}> $crumbs */

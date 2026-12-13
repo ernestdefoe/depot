@@ -160,12 +160,26 @@ class SeoTest extends TestCase
     }
 
     #[Test]
-    public function a_product_offers_its_cheapest_price(): void
+    public function a_product_offers_each_tier_with_how_often_it_bills(): void
     {
         [, $html] = $this->page('/downloads/f/builder');
 
-        $this->assertSame(['@type' => 'Offer', 'price' => '5.00', 'priceCurrency' => 'USD', 'url' => 'http://localhost/downloads/f/builder'], $this->ofType($html, 'SoftwareApplication')['offers']);
+        $url = 'http://localhost/downloads/f/builder';
+        $this->assertSame([
+            ['@type' => 'Offer', 'name' => 'Monthly', 'price' => '5.00', 'priceCurrency' => 'USD', 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => '5.00', 'priceCurrency' => 'USD', 'billingDuration' => 'P1M'], 'url' => $url],
+            ['@type' => 'Offer', 'name' => 'Annual', 'price' => '49.00', 'priceCurrency' => 'USD', 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => '49.00', 'priceCurrency' => 'USD', 'billingDuration' => 'P1Y'], 'url' => $url],
+        ], $this->ofType($html, 'SoftwareApplication')['offers']);
         $this->assertArrayNotHasKey('license', $this->ofType($html, 'SoftwareApplication'));
+    }
+
+    #[Test]
+    public function a_one_off_tier_is_a_plain_offer_with_no_billing_period(): void
+    {
+        $this->database()->table('depot_files')->where('id', 4)->update(['price_tiers' => '[{"name":"Lifetime","cents":9900,"currency":"usd","interval":null}]']);
+
+        [, $html] = $this->page('/downloads/f/builder');
+
+        $this->assertSame([['@type' => 'Offer', 'name' => 'Lifetime', 'price' => '99.00', 'priceCurrency' => 'USD', 'url' => 'http://localhost/downloads/f/builder']], $this->ofType($html, 'SoftwareApplication')['offers']);
     }
 
     #[Test]
