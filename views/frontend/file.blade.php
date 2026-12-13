@@ -11,6 +11,9 @@
             <p>{{ $paragraph }}</p>
         @endif
     @endforeach
+    @if ($docs)
+        <p><a href="{{ $docs }}">{{ $docsLabel }}</a></p>
+    @endif
     @if ($install)
         <pre><code>{{ $install }}</code></pre>
     @endif

@@ -3,6 +3,7 @@
 namespace ErnestDefoe\Depot\Api;
 
 use Carbon\Carbon;
+use ErnestDefoe\Depot\Content\KbLinks;
 use ErnestDefoe\Depot\Model\Category;
 use ErnestDefoe\Depot\Model\File;
 use ErnestDefoe\Depot\Model\Review;
@@ -36,6 +37,7 @@ class Presenter
         // Product-access classes are contributed by other extensions and only
         // known at runtime, so they are made through the container.
         private Container $container,
+        private KbLinks $kb,
     ) {
     }
 
@@ -226,6 +228,7 @@ class Presenter
             // "Sell through Kiosk" in File controls; "Make it free" stays while it is paid.
             'canSell' => $actor->hasPermission('depot.moderate') && $f->source === File::SELLABLE && ($f->paid || File::kioskEnabled()),
             'updateUrl' => $this->url->to('api')->route('depot.latest', ['slug' => $f->slug]),
+            'docsUrl' => $this->kb->for($f),
         ];
     }
 

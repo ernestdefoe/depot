@@ -37,6 +37,7 @@ class Seo
         private UrlGenerator $url,
         private TranslatorInterface $translator,
         private Factory $view,
+        private KbLinks $kb,
     ) {
     }
 
@@ -152,10 +153,13 @@ class Seo
             'twitter:image' => $image,
         ]);
 
+        $docs = $this->kb->for($file);
         $document->content = $this->view->make('ernestdefoe-depot::frontend.file', [
             'file' => $file,
             'paragraphs' => preg_split('/(?:\r?\n){2,}/', trim((string) $file->description)) ?: [],
             'install' => $file->package ? 'composer require '.$file->package : null,
+            'docs' => $docs,
+            'docsLabel' => $this->translator->trans('ernestdefoe-depot.forum.file.documentation'),
             'category' => $file->category,
             'url' => fn (string $route, array $p = []) => $this->route($route, $p),
         ])->render();
@@ -166,12 +170,12 @@ class Seo
         }
         $crumbs[] = [$file->title, $url];
 
-        $this->jsonLd($document, $this->software($file, $url, $description, $image));
+        $this->jsonLd($document, $this->software($file, $url, $description, $image, $docs));
         $this->jsonLd($document, $this->breadcrumbs($crumbs));
     }
 
     /** @return array<string, mixed> */
-    private function software(File $file, string $url, string $description, ?string $image): array
+    private function software(File $file, string $url, string $description, ?string $image, ?string $docs = null): array
     {
         $compat = array_values(array_filter((array) $file->compat));
         $system = $file->game ? trim($file->game.' '.($compat[0] ?? '')) : ($compat ? 'Flarum '.$compat[0] : null);
@@ -196,6 +200,7 @@ class Seo
             'softwareVersion' => $file->latest?->version,
             'license' => $file->licence === 'MIT' ? 'https://opensource.org/licenses/MIT' : null,
             'offers' => $offer,
+            'softwareHelp' => $docs ? ['@type' => 'CreativeWork', 'url' => $docs] : null,
             'aggregateRating' => $file->rating_count > 0 ? [
                 '@type' => 'AggregateRating',
                 'ratingValue' => round($file->rating_sum / $file->rating_count, 1),

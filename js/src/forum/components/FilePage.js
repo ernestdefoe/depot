@@ -731,6 +731,18 @@ export default class FilePage extends Page {
         </dl>
       </div>,
 
+      file.docsUrl ? (
+        <div className="DepotSideCard DepotSideCard--source DepotSideCard--docs">
+          <Icon name="fas fa-book" />
+          <div>
+            <a href={file.docsUrl}>
+              <b>{t('file.documentation')}</b>
+            </a>
+            <span className="Depot-dim">{t('file.documentation_help')}</span>
+          </div>
+        </div>
+      ) : null,
+
       v && v.sha256 ? (
         <div className="DepotSideCard">
           <h4 className="DepotSideCard-label">SHA-256</h4>

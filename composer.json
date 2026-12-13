@@ -42,7 +42,8 @@
             "optional-dependencies": [
                 "flarum/tags",
                 "ernestdefoe/kiosk",
-                "fof/sitemap"
+                "fof/sitemap",
+                "ernestdefoe/knowledge-base"
             ]
         }
     },
