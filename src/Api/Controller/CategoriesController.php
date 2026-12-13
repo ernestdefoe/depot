@@ -96,7 +96,14 @@ class CategoriesController implements RequestHandlerInterface
         }
         $category->name = $name;
 
-        $slug = Str::slug((string) Arr::get($in, 'slug', '') ?: $name) ?: 'category';
+        // A change that doesn't send the address keeps it: renaming a category, or
+        // only giving it a description, must not move its pages. Sending an empty
+        // address (the admin form's "Made from the name") still makes it from the name.
+        if (! array_key_exists('slug', $in) && $category->exists) {
+            $slug = $category->slug;
+        } else {
+            $slug = Str::slug((string) Arr::get($in, 'slug', '') ?: $name) ?: 'category';
+        }
         if (Category::query()->where('slug', $slug)->where('id', '!=', $category->id ?? 0)->exists()) {
             $this->fail('slug', 'duplicate_slug', ['slug' => $slug]);
         }
