@@ -35,7 +35,7 @@
 **For admins**
 - Categories, two levels deep, ordered by drag and drop. Lock one to groups and others see that it exists, with a count, but none of its files.
 - Permissions in Flarum's own Permissions page: view, download, upload, upload without approval, rate and review, moderate.
-- Settings for the download-count window, the largest upload, uploads per member per hour, support discussions, GitHub sync, an optional GitHub token, an optional nginx internal location, and the page titles and description search engines show.
+- Settings for the download-count window, the largest upload, uploads per member per hour, support discussions, GitHub sync, an optional GitHub token, an optional Forgejo or Gitea address and token, an optional nginx internal location, and the page titles and description search engines show.
 
 **Search engines**
 - The downloads page, each category and each file have their own title, description and canonical address in the page itself, plus the listing or the file's description as plain HTML, so they are indexed without running JavaScript. Titles follow patterns you set (for example `{title} for Flarum 2`).
@@ -70,17 +70,21 @@
 
 ```bash
 composer require ernestdefoe/depot
-php flarum migrate
+php flarum extension:enable ernestdefoe-depot
 php flarum cache:clear
 ```
 
-Enable it in the admin panel, add a category or two on its settings page, and **Downloads** appears in the forum's sidebar.
+Enabling runs its migrations; you can enable **Depot** in the admin panel instead of with the command. Then add a category or two on its settings page, and **Downloads** appears in the forum's sidebar.
 
 Requires PHP 8.3 with GD, and Flarum 2. flarum/tags is optional: with it, uploaders choose the tag for each file's support discussion.
 
 **Large files:** Depot accepts what its setting allows, but PHP's `upload_max_filesize` and `post_max_size` must be at least as large.
 
 **GitHub sync** runs hourly through Flarum's scheduler, so the scheduler must be running (`* * * * * php flarum schedule:run`).
+
+**GitHub token** (optional): without one, GitHub allows 60 checks an hour from your server; a token with no scopes raises that to 5,000.
+
+**Forgejo or Gitea** (optional): if your repositories also live on a Forgejo or Gitea server, set **Forgejo or Gitea address** (for example `https://git.example.com`) and a **Forgejo or Gitea token** that can read the repositories' releases. For a repository that is a Composer package, Depot then reads each new version's release notes from that server first, under the same owner/name as on GitHub, and asks GitHub only when the repository isn't there (a 404). The version list still comes from Packagist, and the release link on the page still points to the public GitHub release.
 
 **nginx (optional):** to have nginx send files instead of PHP, add an internal location pointing at Depot's private storage and enter its path in the settings:
 
