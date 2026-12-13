@@ -4,9 +4,9 @@ namespace ErnestDefoe\Depot\Content;
 
 use Carbon\Carbon;
 use ErnestDefoe\Depot\Model\File;
-use Flarum\Extension\ExtensionManager;
 use Flarum\Http\UrlGenerator;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
 
 /**
@@ -26,7 +26,8 @@ final class KbLinks
     private ?array $slugs = null;
 
     public function __construct(
-        private ExtensionManager $extensions,
+        // The forum's routes are a named binding, so they are read through the container.
+        private Container $container,
         private ConnectionInterface $db,
         private Repository $cache,
         private UrlGenerator $url,
@@ -49,8 +50,11 @@ final class KbLinks
     /** @return array<string, true> */
     private function slugs(): array
     {
-        // Without the Knowledge Base there is nothing to link, and its route does not exist.
-        if (! $this->extensions->isEnabled('ernestdefoe-knowledge-base')) {
+        // The Knowledge Base registers this route only while it is enabled: without
+        // it there is nothing to link, and no address to link to. Checking the route
+        // rather than the extension also keeps Depot out of the Knowledge Base's
+        // dependency chain (declaring it would make a load-order loop).
+        if (! isset($this->container->make('flarum.forum.routes')->getRoutes()['kb.article'])) {
             return [];
         }
 

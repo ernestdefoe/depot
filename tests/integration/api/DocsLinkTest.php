@@ -5,7 +5,8 @@ namespace ErnestDefoe\Depot\Tests\integration\api;
 use Carbon\Carbon;
 use ErnestDefoe\Depot\Content\KbLinks;
 use Flarum\Extend;
-use Flarum\Extension\ExtensionManager;
+use Flarum\Http\RouteCollection;
+use Illuminate\Container\Container as Illuminate;
 use Flarum\Http\UrlGenerator;
 use Flarum\Testing\integration\TestCase;
 use Illuminate\Contracts\Cache\Repository;
@@ -21,7 +22,7 @@ use PHPUnit\Framework\Attributes\Test;
  */
 class DocsLinkTest extends TestCase
 {
-    private ExtensionManager $kbExtensions;
+    private object $kbContainer;
 
     protected function setUp(): void
     {
@@ -78,13 +79,16 @@ class DocsLinkTest extends TestCase
             ['slug' => 'ext-drafted', 'status' => 'draft', 'published_at' => null],
         ]);
 
-        $extensions = $this->createMock(ExtensionManager::class);
-        $extensions->method('isEnabled')->willReturnCallback(fn (string $id) => $enabled && $id === 'ernestdefoe-knowledge-base');
-
-        $this->kbExtensions = $extensions;
+        // Disabled = the forum has no kb.article route: a container whose forum routes are empty.
+        if ($enabled) {
+            $this->kbContainer = $container;
+        } else {
+            $this->kbContainer = new Illuminate();
+            $this->kbContainer->instance('flarum.forum.routes', new RouteCollection());
+        }
         $cache = $container->make(Repository::class);
         $cache->forget(KbLinks::CACHE_KEY);
-        $container->instance(KbLinks::class, new KbLinks($extensions, $db, $cache, $container->make(UrlGenerator::class)));
+        $container->instance(KbLinks::class, new KbLinks($this->kbContainer, $db, $cache, $container->make(UrlGenerator::class)));
     }
 
     private function page(string $slug): string
@@ -170,7 +174,7 @@ class DocsLinkTest extends TestCase
         $this->withKnowledgeBase();
         $container = $this->app()->getContainer();
         $files = \ErnestDefoe\Depot\Model\File::query()->get();
-        $fresh = fn () => new KbLinks($this->kbExtensions, $container->make(ConnectionInterface::class), $container->make(Repository::class), $container->make(UrlGenerator::class));
+        $fresh = fn () => new KbLinks($this->kbContainer, $container->make(ConnectionInterface::class), $container->make(Repository::class), $container->make(UrlGenerator::class));
         $container->make(Repository::class)->forget(KbLinks::CACHE_KEY);
 
         // One query for every file on a page, however many there are.
