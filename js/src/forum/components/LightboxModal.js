@@ -1,6 +1,7 @@
 import Modal from 'flarum/common/components/Modal';
 import Button from 'flarum/common/components/Button';
 import { t } from './bits';
+import { arrowStep } from '../../common/kit/rtl';
 
 /** Screenshots at full size. Arrow keys move between them; Escape closes, as every Flarum modal does. */
 export default class LightboxModal extends Modal {
@@ -8,8 +9,9 @@ export default class LightboxModal extends Modal {
     super.oninit(vnode);
     this.index = this.attrs.index || 0;
     this.keys = (e) => {
-      if (e.key === 'ArrowRight') this.move(1);
-      if (e.key === 'ArrowLeft') this.move(-1);
+      // ArrowLeft is the next screenshot on a right-to-left forum.
+      const step = arrowStep(e.key);
+      if (step) this.move(step);
     };
   }
 
